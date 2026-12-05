@@ -1,0 +1,3 @@
+这是一个纯文本文件 用来验证不支持的扩展名会被拒绝
+id,productId,productName,content
+rev_aaa,B0XX1,Lip A,Great color.

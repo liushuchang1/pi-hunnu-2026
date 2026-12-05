@@ -1,0 +1,22 @@
+{
+	"reviews": [
+		{
+			"id": "rev_j1",
+			"productId": "B0JSON1",
+			"productName": "JSON Lip 1",
+			"content": "Very pigmented and not drying at all.",
+			"rating": 5,
+			"timestamp": "2023-01-05T08:00:00Z",
+			"verifiedPurchase": true
+		},
+		{
+			"id": "rev_j2",
+			"productId": "B0JSON1",
+			"productName": "JSON Lip 1",
+			"content": "Fades after one coffee.",
+			"rating": 3,
+			"timestamp": "2023-02-05T08:00:00Z",
+			"verifiedPurchase": false
+		}
+	]
+}

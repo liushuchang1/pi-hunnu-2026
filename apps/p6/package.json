@@ -1,0 +1,18 @@
+{
+	"name": "@p6/app",
+	"version": "0.0.1",
+	"private": true,
+	"description": "p6: ConsumerInsight 消费者评论数据导入、清洗与基础统计",
+	"type": "module",
+	"exports": {
+		".": "./src/data.ts"
+	},
+	"scripts": {
+		"check": "node ../../scripts/biome-check.mjs && tsc --noEmit",
+		"format": "node ../../scripts/biome-check.mjs --write",
+		"test": "node --conditions=source --test --test-reporter=dot \"test/**/*.test.ts\""
+	},
+	"engines": {
+		"node": ">=22.18.0"
+	}
+}
