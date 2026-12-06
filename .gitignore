@@ -15,6 +15,9 @@ packages/ai/src/providers/.model-generation-*/
 # Environment
 .env
 
+# 本地真实数据（不含再分发许可，不入库）
+datasets/
+
 # Editor files
 .vscode/
 .zed/
