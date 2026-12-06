@@ -1,8 +1,8 @@
 {
-	"name": "@p6/app",
+	"name": "@consumer-insight/core",
 	"version": "0.0.1",
 	"private": true,
-	"description": "p6: ConsumerInsight 消费者评论数据导入、清洗与基础统计",
+	"description": "ConsumerInsight 消费者评论数据导入、清洗与基础统计",
 	"type": "module",
 	"exports": {
 		".": "./src/data.ts"

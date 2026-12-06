@@ -3,12 +3,14 @@
  *
  * 分三层，彼此不耦合：
  *   1. 导入层 parseReviews / loadReviews：读文件、判格式、校验必要字段，统一转成 Review。
- *   2. 清洗层 cleanReviews：去掉噪声、归一字符、过滤空白与重复，原文语义不改。
+ *   2. 清洗层 cleanReviews：判定有效性与重复、归一字段类型；正文默认原样保留。
  *   3. 统计层 computeStats：有效评论数、商品数、平均评分、评分分布。
  *
- * 两个约定：
+ * 三个约定：
  *   - Review 是全员共用的接口，这里不增加也不减少字段。
- *   - 出错一律返回判别联合，不抛异常，调用方看 result.ok 就能分流。
+ *   - content 默认逐字保留原文，供下游做证据引用与人工校验；需要干净文本时调用 cleanContent()
+ *     或在 cleanReviews 里显式开启 normalizeContent，清洗结果不写回 Review。
+ *   - 出错一律返回判别联合，不抛异常，调用方看 result.ok 就能分流；清洗后为空同样算失败。
  */
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
@@ -36,7 +38,9 @@ export type ImportErrorCode =
 	| "unsupported-format"
 	| "empty-input"
 	| "missing-field"
-	| "invalid-record";
+	| "malformed-csv"
+	| "invalid-record"
+	| "empty-result";
 
 export interface ImportError {
 	code: ImportErrorCode;
@@ -52,7 +56,7 @@ export type ImportWarningCode =
 	| "invalid-rating"
 	| "invalid-timestamp"
 	| "invalid-verified-purchase"
-	| "removed-url";
+	| "content-has-url";
 
 export interface ImportWarning {
 	code: ImportWarningCode;
@@ -75,11 +79,21 @@ const REQUIRED_COLUMNS: readonly Field[] = ["id", "productId", "productName", "c
 
 const MARKER = /\[\[[A-Z][A-Z0-9_]*:[^[\]\r\n]*\]\]/g;
 const LINE_BREAK_TAG = /<br\s*\/?>/gi;
-const URL_PATTERN = /(?:https?:\/\/|www\.)[^\s<>"'“”]+/gi;
 const DECORATION = /(?<!\S)(?:\*{3,}|_{3,}|={3,}|~{3,}|#{3,}|\|{2,})(?!\S)/g;
-const EMOJI =
-	/(?:[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?[\u{1F3FB}-\u{1F3FF}]?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?[\u{1F3FB}-\u{1F3FF}]?)*)/gu;
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+
+/** 同一个模式要建两个实例：带 g 的用于替换，不带的用于 test，避免 lastIndex 串味。 */
+const URL_SOURCE = String.raw`(?:https?:\/\/|www\.)[^\s<>"'“”]+`;
+const URL_PATTERN = new RegExp(URL_SOURCE, "gi");
+const URL_TEST = new RegExp(URL_SOURCE, "i");
+
+const EMOJI_SOURCE = String.raw`(?:[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?[\u{1F3FB}-\u{1F3FF}]?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?[\u{1F3FB}-\u{1F3FF}]?)*)`;
+const EMOJI = new RegExp(EMOJI_SOURCE, "gu");
+const EMOJI_TEST = new RegExp(EMOJI_SOURCE, "u");
+
+const EMOTICON = /[:;=8][-^']?[)(DPp/]|<3|[★☆♥♡]/u;
+/** 任何语言的文字都算有效内容；中文、日文、阿拉伯文都在 \p{L} 里。 */
+const HAS_LETTER = /\p{L}/u;
 
 const CHARACTER_MAP: Record<string, string> = {
 	"“": '"',
@@ -148,8 +162,8 @@ function normalizeTimestamp(value: unknown): string | undefined {
 	return ISO_TIMESTAMP.test(text) ? text : undefined;
 }
 
-/** RFC 4180：支持引号包裹、双引号转义、CRLF 与 LF。 */
-function parseCsvRows(text: string): string[][] {
+/** RFC 4180：支持引号包裹、双引号转义、CRLF 与 LF。结尾仍处于引号内即视为格式错误。 */
+function parseCsvRows(text: string): { rows: string[][]; unclosedQuote: boolean } {
 	const rows: string[][] = [];
 	let row: string[] = [];
 	let field = "";
@@ -198,13 +212,21 @@ function parseCsvRows(text: string): string[][] {
 		row.push(field);
 		rows.push(row);
 	}
-	return rows;
+	return { rows, unclosedQuote: inQuotes };
 }
 
 function csvToRecords(
 	text: string,
 ): { ok: true; records: Record<string, string>[] } | { ok: false; error: ImportError } {
-	const rows = parseCsvRows(text).filter((row) => row.some((cell) => cell.trim().length > 0));
+	const parsed = parseCsvRows(text);
+	if (parsed.unclosedQuote) {
+		return {
+			ok: false,
+			error: { code: "malformed-csv", message: "引号未闭合，请检查双引号是否成对" },
+		};
+	}
+
+	const rows = parsed.rows.filter((row) => row.some((cell) => cell.trim().length > 0));
 	if (rows.length === 0) {
 		return { ok: false, error: { code: "empty-input", message: "CSV 没有表头，也没有数据行" } };
 	}
@@ -218,14 +240,26 @@ function csvToRecords(
 		};
 	}
 
-	const records = rows.slice(1).map((row) => {
+	const records: Record<string, string>[] = [];
+	for (let index = 1; index < rows.length; index++) {
+		const row = rows[index];
+		if (row.length !== header.length) {
+			return {
+				ok: false,
+				error: {
+					code: "malformed-csv",
+					message: `第 ${index + 1} 行有 ${row.length} 列，表头有 ${header.length} 列`,
+					line: index + 1,
+				},
+			};
+		}
 		const record: Record<string, string> = {};
 		for (const field of FIELDS) {
 			const column = header.indexOf(field);
-			record[field] = column >= 0 ? (row[column] ?? "") : "";
+			record[field] = column >= 0 ? row[column] : "";
 		}
-		return record;
-	});
+		records.push(record);
+	}
 	return { ok: true, records };
 }
 
@@ -270,16 +304,28 @@ function jsonToRecords(
 }
 
 function looksLikeNoise(text: string): boolean {
-	return !/[^\W\d_]/u.test(text) && !EMOJI.test(text) && !/[:;=8][-^']?[)(DPp/]|<3|[★☆♥♡]/.test(text);
+	if (HAS_LETTER.test(text)) {
+		return false;
+	}
+	return !(EMOJI_TEST.test(text) || EMOTICON.test(text));
 }
 
-/** 清洗一步：空正文丢弃、噪声丢弃、去重、字段归一。返回的 Review 已经可以直接进下游。 */
-export function cleanReviews(records: Record<string, unknown>[], firstLine = 2): ImportResult {
+export interface CleanOptions {
+	/** 把清洗后的正文写回 Review.content。默认 false，逐字保留原文以支持证据溯源。 */
+	normalizeContent?: boolean;
+	/** 第一条记录在源文件中的行号，用于错误定位。 */
+	firstLine?: number;
+}
+
+/** 清洗一步：空正文丢弃、噪声丢弃、同商品去重、字段类型归一。正文默认原样保留。 */
+export function cleanReviews(records: Record<string, unknown>[], options: CleanOptions = {}): ImportResult {
+	const { normalizeContent = false, firstLine = 2 } = options;
 	const warnings: ImportWarning[] = [];
 	const kept: Review[] = [];
 	const seenRowKeys = new Set<string>();
 	const seenIds = new Set<string>();
-	const byContent = new Map<string, Review>();
+	/** 去重口径是「同一商品 + 同一正文」，不同商品的同款评论各自独立，不会被互相吞掉。 */
+	const byProductContent = new Map<string, Review>();
 
 	for (let index = 0; index < records.length; index++) {
 		const record = records[index];
@@ -293,7 +339,9 @@ export function cleanReviews(records: Record<string, unknown>[], firstLine = 2):
 			warnings.push({ code: "blank-content", message: `正文为空，id=${id || "(空)"}`, line });
 			continue;
 		}
-		if (looksLikeNoise(cleanContent(rawContent))) {
+
+		const normalizedContent = cleanContent(rawContent);
+		if (looksLikeNoise(normalizedContent)) {
 			warnings.push({ code: "noise-only-content", message: `正文清洗后无有效文字，id=${id || "(空)"}`, line });
 			continue;
 		}
@@ -311,12 +359,16 @@ export function cleanReviews(records: Record<string, unknown>[], firstLine = 2):
 		}
 		seenIds.add(id);
 
-		const content = cleanContent(rawContent);
-		if (URL_PATTERN.test(rawContent)) {
-			warnings.push({ code: "removed-url", message: `正文含链接，已移除，id=${id}`, line });
+		if (URL_TEST.test(rawContent)) {
+			warnings.push({ code: "content-has-url", message: `正文含链接，原文保留，id=${id}`, line });
 		}
 
-		const review: Review = { id, productId, productName, content };
+		const review: Review = {
+			id,
+			productId,
+			productName,
+			content: normalizeContent ? normalizedContent : rawContent,
+		};
 
 		const rating = normalizeRating(record.rating);
 		if (rating === undefined && asText(record.rating).trim().length > 0) {
@@ -346,28 +398,39 @@ export function cleanReviews(records: Record<string, unknown>[], firstLine = 2):
 			review.verifiedPurchase = verifiedPurchase;
 		}
 
-		const existing = byContent.get(content);
+		const contentKey = `${productId}\u0000${normalizedContent}`;
+		const existing = byProductContent.get(contentKey);
 		if (existing === undefined) {
-			byContent.set(content, review);
+			byProductContent.set(contentKey, review);
 			kept.push(review);
 			continue;
 		}
 		if (review.id < existing.id) {
 			warnings.push({
 				code: "duplicate-content",
-				message: `正文重复，保留 id 较小的 ${review.id}，丢弃 ${existing.id}`,
+				message: `同一商品下正文重复，保留 id 较小的 ${review.id}，丢弃 ${existing.id}`,
 				line,
 			});
-			byContent.set(content, review);
+			byProductContent.set(contentKey, review);
 			const position = kept.indexOf(existing);
 			kept[position] = review;
 			continue;
 		}
 		warnings.push({
 			code: "duplicate-content",
-			message: `正文重复，保留 id 较小的 ${existing.id}，丢弃 ${review.id}`,
+			message: `同一商品下正文重复，保留 id 较小的 ${existing.id}，丢弃 ${review.id}`,
 			line,
 		});
+	}
+
+	if (kept.length === 0) {
+		return {
+			ok: false,
+			error: {
+				code: "empty-result",
+				message: `清洗后没有有效评论，已中止后续分析（输入 ${records.length} 条，全部被过滤）`,
+			},
+		};
 	}
 
 	return { ok: true, reviews: kept, stats: computeStats(kept), warnings };
@@ -427,7 +490,7 @@ export function parseReviews(input: string, format: ReviewFormat): ImportResult 
 		}
 	}
 
-	return cleanReviews(converted.records, format === "csv" ? 2 : 1);
+	return cleanReviews(converted.records, { firstLine: format === "csv" ? 2 : 1 });
 }
 
 function detectFormat(path: string): ReviewFormat | undefined {

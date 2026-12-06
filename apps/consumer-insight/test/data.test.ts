@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { computeStats, loadReviews, parseReviews } from "../src/data.ts";
+import { cleanContent, cleanReviews, computeStats, loadReviews, parseReviews } from "../src/data.ts";
 
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
-describe("正常输入：beauty_demo.csv", () => {
+describe("正常输入：synthetic_reviews.csv", () => {
 	it("读出 104 条有效评论与 18 款商品", async () => {
-		const result = await loadReviews(fixture("beauty_demo.csv"));
+		const result = await loadReviews(fixture("synthetic_reviews.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
@@ -18,7 +18,7 @@ describe("正常输入：beauty_demo.csv", () => {
 	});
 
 	it("平均评分为 3.9904", async () => {
-		const result = await loadReviews(fixture("beauty_demo.csv"));
+		const result = await loadReviews(fixture("synthetic_reviews.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
@@ -27,7 +27,7 @@ describe("正常输入：beauty_demo.csv", () => {
 	});
 
 	it("评分分布与原始数据一致", async () => {
-		const result = await loadReviews(fixture("beauty_demo.csv"));
+		const result = await loadReviews(fixture("synthetic_reviews.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
@@ -35,46 +35,26 @@ describe("正常输入：beauty_demo.csv", () => {
 		assert.deepEqual(result.stats.ratingDistribution, { 1: 2, 2: 4, 3: 22, 4: 41, 5: 35 });
 	});
 
-	it("id 集合与期望输出完全一致", async () => {
-		const [ours, golden] = await Promise.all([
-			loadReviews(fixture("beauty_demo.csv")),
-			loadReviews(fixture("reviews_clean.golden.csv")),
-		]);
-		assert.equal(ours.ok, true);
-		assert.equal(golden.ok, true);
-		if (!ours.ok || !golden.ok) {
-			return;
-		}
-		assert.deepEqual(
-			ours.reviews.map((review) => review.id).sort(),
-			golden.reviews.map((review) => review.id).sort(),
-		);
-	});
-
-	it("清洗后不再残留抓取噪声", async () => {
-		const result = await loadReviews(fixture("beauty_demo.csv"));
+	it("正文逐字保留原文，抓取残留不被改写", async () => {
+		const result = await loadReviews(fixture("synthetic_reviews.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
 		}
-		for (const review of result.reviews) {
-			assert.ok(!review.content.includes("[["), `残留标记：${review.id}`);
-			assert.ok(!/<br\s*\/?>/i.test(review.content), `残留换行标签：${review.id}`);
-			assert.ok(!review.content.includes("  "), `残留连续空格：${review.id}`);
-			assert.ok(!/[“”‘’–—•]/.test(review.content), `残留待归一字符：${review.id}`);
-			assert.equal(review.content, review.content.trim());
-		}
+		const withMarker = result.reviews.filter((review) => review.content.includes("[[VIDEOID:"));
+		assert.ok(withMarker.length > 0, "应保留带抓取标记的原始正文");
+		const withBreak = result.reviews.filter((review) => /<br\s*\/?>/i.test(review.content));
+		assert.ok(withBreak.length > 0, "应保留带换行标签的原始正文");
 	});
 
-	it("rating 全部为 1-5 的整数，字段名与接口一致", async () => {
-		const result = await loadReviews(fixture("beauty_demo.csv"));
+	it("id 唯一，字段名与接口一致", async () => {
+		const result = await loadReviews(fixture("synthetic_reviews.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
 		}
+		assert.equal(new Set(result.reviews.map((review) => review.id)).size, 104);
 		for (const review of result.reviews) {
-			assert.ok(Number.isInteger(review.rating), `rating 不是整数：${review.id}`);
-			assert.ok(review.rating !== undefined && review.rating >= 1 && review.rating <= 5);
 			assert.deepEqual(Object.keys(review).sort(), [
 				"content",
 				"id",
@@ -84,12 +64,37 @@ describe("正常输入：beauty_demo.csv", () => {
 				"timestamp",
 				"verifiedPurchase",
 			]);
+			assert.ok(Number.isInteger(review.rating), `rating 不是整数：${review.id}`);
+			assert.ok(review.rating !== undefined && review.rating >= 1 && review.rating <= 5);
 		}
 	});
 });
 
+describe("去重规则：同一商品内才算重复", () => {
+	it("同一商品下正文相同，保留 id 较小的那条", async () => {
+		const result = await loadReviews(fixture("dirty.csv"));
+		assert.equal(result.ok, true);
+		if (!result.ok) {
+			return;
+		}
+		assert.ok(result.reviews.some((review) => review.id === "rev_aaa"));
+		assert.ok(!result.reviews.some((review) => review.id === "rev_zzz"));
+	});
+
+	it("不同商品下正文相同，两条都保留", async () => {
+		const result = await loadReviews(fixture("dirty.csv"));
+		assert.equal(result.ok, true);
+		if (!result.ok) {
+			return;
+		}
+		const ids = result.reviews.map((review) => review.id);
+		assert.ok(ids.includes("rev_aaa"), "B0XX1 的记录应保留");
+		assert.ok(ids.includes("rev_cross"), "B0XX2 的同文记录不能被误删");
+	});
+});
+
 describe("异常输入：dirty.csv", () => {
-	it("重复行、重复正文、空正文、纯噪声都被拦下", async () => {
+	it("空正文、纯噪声、整行重复都被拦下", async () => {
 		const result = await loadReviews(fixture("dirty.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
@@ -97,7 +102,7 @@ describe("异常输入：dirty.csv", () => {
 		}
 		assert.deepEqual(
 			result.reviews.map((review) => review.id),
-			["rev_aaa", "rev_ddd", "rev_eee", "rev_fff"],
+			["rev_aaa", "rev_cross", "rev_zh", "rev_ddd", "rev_eee", "rev_fff"],
 		);
 
 		const codes = result.warnings.map((warning) => warning.code);
@@ -109,23 +114,25 @@ describe("异常输入：dirty.csv", () => {
 			"invalid-rating",
 			"invalid-timestamp",
 			"invalid-verified-purchase",
-			"removed-url",
+			"content-has-url",
 		]) {
 			assert.ok(codes.includes(expected as (typeof codes)[number]), `缺少告警 ${expected}`);
 		}
 	});
 
-	it("重复正文保留 id 较小的那条", async () => {
+	it("中文评论不会被当成噪声丢掉", async () => {
 		const result = await loadReviews(fixture("dirty.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
 		}
-		assert.ok(result.reviews.some((review) => review.id === "rev_aaa"));
-		assert.ok(!result.reviews.some((review) => review.id === "rev_zzz"));
+		const target = result.reviews.find((review) => review.id === "rev_zh");
+		assert.ok(target, "中文评论应保留");
+		assert.equal(target.content, "很好用，颜色很正，持久度也不错。");
+		assert.equal(target.rating, 5);
 	});
 
-	it("非法评分置空但不丢整条评论", async () => {
+	it("非法评分与时间戳置空，但评论本身保留", async () => {
 		const result = await loadReviews(fixture("dirty.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
@@ -138,7 +145,7 @@ describe("异常输入：dirty.csv", () => {
 		assert.ok(target.content.includes("drying"));
 	});
 
-	it("被移除的链接不残留在正文里", async () => {
+	it("含链接的正文保留原文，只记告警", async () => {
 		const result = await loadReviews(fixture("dirty.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
@@ -146,34 +153,45 @@ describe("异常输入：dirty.csv", () => {
 		}
 		const target = result.reviews.find((review) => review.id === "rev_fff");
 		assert.ok(target);
-		assert.ok(!target.content.includes("http"));
-		assert.ok(target.content.includes("it is fine"));
+		assert.ok(target.content.includes("https://www.amazon.com/dp/X"));
+		assert.ok(result.warnings.some((warning) => warning.code === "content-has-url"));
 	});
 
-	it("统计结果与保留下来的四条一致", async () => {
+	it("统计结果与保留下来的六条一致", async () => {
 		const result = await loadReviews(fixture("dirty.csv"));
 		assert.equal(result.ok, true);
 		if (!result.ok) {
 			return;
 		}
-		assert.equal(result.stats.total, 4);
+		assert.equal(result.stats.total, 6);
 		assert.equal(result.stats.productCount, 3);
-		assert.deepEqual(result.stats.ratingDistribution, { 1: 0, 2: 1, 3: 0, 4: 1, 5: 1 });
+		assert.equal(result.stats.averageRating, 4.2);
+		assert.deepEqual(result.stats.ratingDistribution, { 1: 0, 2: 1, 3: 0, 4: 1, 5: 3 });
 	});
 });
 
-describe("错误分支", () => {
-	it("空文件返回 empty-input", async () => {
-		const result = await loadReviews(fixture("empty.csv"));
+describe("CSV 格式异常", () => {
+	it("列数与表头不一致返回 malformed-csv 并指向行号", async () => {
+		const result = await loadReviews(fixture("malformed.csv"));
 		assert.equal(result.ok, false);
 		if (result.ok) {
 			return;
 		}
-		assert.equal(result.error.code, "empty-input");
-		assert.ok(result.error.message.length > 0);
+		assert.equal(result.error.code, "malformed-csv");
+		assert.equal(result.error.line, 2);
 	});
 
-	it("表头缺字段返回 missing-field 并给出位置", async () => {
+	it("引号未闭合返回 malformed-csv", async () => {
+		const result = await loadReviews(fixture("unclosed-quote.csv"));
+		assert.equal(result.ok, false);
+		if (result.ok) {
+			return;
+		}
+		assert.equal(result.error.code, "malformed-csv");
+		assert.ok(result.error.message.includes("引号"));
+	});
+
+	it("表头缺字段返回 missing-field", async () => {
 		const result = await loadReviews(fixture("bad-header.csv"));
 		assert.equal(result.ok, false);
 		if (result.ok) {
@@ -193,6 +211,27 @@ describe("错误分支", () => {
 		assert.equal(result.error.code, "missing-field");
 		assert.equal(result.error.line, 3);
 		assert.ok(result.error.message.includes("productId"));
+	});
+});
+
+describe("空结果与文件级错误", () => {
+	it("全部记录被过滤后返回 empty-result，不再算成功", async () => {
+		const result = await loadReviews(fixture("all-invalid.csv"));
+		assert.equal(result.ok, false);
+		if (result.ok) {
+			return;
+		}
+		assert.equal(result.error.code, "empty-result");
+		assert.ok(result.error.message.includes("没有有效评论"));
+	});
+
+	it("空文件返回 empty-input", async () => {
+		const result = await loadReviews(fixture("empty.csv"));
+		assert.equal(result.ok, false);
+		if (result.ok) {
+			return;
+		}
+		assert.equal(result.error.code, "empty-input");
 	});
 
 	it("文件不存在返回 file-not-found", async () => {
@@ -252,6 +291,29 @@ describe("JSON 输入", () => {
 		}
 		assert.equal(result.reviews.length, 1);
 		assert.equal(result.reviews[0].rating, 4);
+	});
+});
+
+describe("清洗工具本身", () => {
+	it("cleanContent 去掉标记与换行标签，但保留句子", () => {
+		assert.equal(cleanContent("Great color.<br />[[VIDEOID:abc]] Lasts long."), "Great color. Lasts long.");
+	});
+
+	it("只有显式开启 normalizeContent 才回写清洗结果", () => {
+		const rows = [{ id: "r1", productId: "p1", productName: "n", content: "Nice  color.<br />Lovely." }];
+		const normalized = cleanReviews(rows, { normalizeContent: true });
+		assert.equal(normalized.ok, true);
+		if (!normalized.ok) {
+			return;
+		}
+		assert.equal(normalized.reviews[0].content, "Nice color. Lovely.");
+
+		const verbatim = cleanReviews(rows);
+		assert.equal(verbatim.ok, true);
+		if (!verbatim.ok) {
+			return;
+		}
+		assert.equal(verbatim.reviews[0].content, "Nice  color.<br />Lovely.");
 	});
 });
 

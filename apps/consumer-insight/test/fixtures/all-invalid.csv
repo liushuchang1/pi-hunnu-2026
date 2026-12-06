@@ -1,0 +1,3 @@
+id,productId,productName,content,rating,timestamp,verifiedPurchase
+rev_a,B0XX1,Lip A,,5.0,2022-01-01T00:00:00Z,True
+rev_b,B0XX1,Lip A,"[[VIDEOID:abcdef]]",5.0,2022-01-01T00:00:00Z,True

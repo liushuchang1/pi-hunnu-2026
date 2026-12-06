@@ -1,9 +1,0 @@
-id,productId,productName,content,rating,timestamp,verifiedPurchase
-rev_aaa,B0XX1,Lip A,"Great color and lasts long.",5.0,2022-01-01T00:00:00Z,True
-rev_aaa,B0XX1,Lip A,"Great color and lasts long.",5.0,2022-01-01T00:00:00Z,True
-rev_zzz,B0XX1,Lip A,"Great color and lasts long.",5.0,2022-01-01T00:00:00Z,True
-rev_bbb,B0XX2,Lip B,,4.0,2022-02-01T00:00:00Z,False
-rev_ccc,B0XX2,Lip B,"  <br /> [[VIDEOID:abc123]]  ",4.0,2022-02-02T00:00:00Z,False
-rev_ddd,B0XX2,Lip B,"The texture is nice but <br /> it is very drying.",abc,2022/03/01,False
-rev_eee,B0XX3,Lip C,"Sticky and messy, wouldn't buy again.",2.0,2022-03-01T00:00:00Z,maybe
-rev_fff,B0XX3,Lip C,"Bought it here https://www.amazon.com/dp/X and it is fine.",4.0,2022-04-01T00:00:00Z,True
