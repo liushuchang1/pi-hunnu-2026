@@ -1,0 +1,137 @@
+[
+	{
+		"review": {
+			"id": "absa-manual-shade-001",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "The berry shade is gorgeous."
+		},
+		"expected": [
+			{
+				"aspect": "色号",
+				"sentiment": "positive",
+				"evidence": "The berry shade is gorgeous"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-wear-002",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "It smears within minutes."
+		},
+		"expected": [
+			{
+				"aspect": "持妆",
+				"sentiment": "negative",
+				"evidence": "smears within minutes"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-finish-003",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "It has a matte finish."
+		},
+		"expected": [
+			{
+				"aspect": "妆效",
+				"sentiment": "neutral",
+				"evidence": "a matte finish"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-mixed-004",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "颜色很好看，但是容易掉色。"
+		},
+		"expected": [
+			{
+				"aspect": "色号",
+				"sentiment": "positive",
+				"evidence": "颜色很好看"
+			},
+			{
+				"aspect": "持妆",
+				"sentiment": "negative",
+				"evidence": "容易掉色"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-rating-005",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "It doesn't dry my lips, but the tube cracked.",
+			"rating": 5
+		},
+		"expected": [
+			{
+				"aspect": "滋润度",
+				"sentiment": "positive",
+				"evidence": "doesn't dry my lips"
+			},
+			{
+				"aspect": "包装",
+				"sentiment": "negative",
+				"evidence": "the tube cracked"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-texture-006",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "Texture feels silky. Easy to apply, but overpriced."
+		},
+		"expected": [
+			{
+				"aspect": "质地",
+				"sentiment": "positive",
+				"evidence": "Texture feels silky"
+			},
+			{
+				"aspect": "使用体验",
+				"sentiment": "positive",
+				"evidence": "Easy to apply"
+			},
+			{
+				"aspect": "价格",
+				"sentiment": "negative",
+				"evidence": "overpriced"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-manual-none-007",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "快递昨天下午到了。"
+		},
+		"expected": []
+	},
+	{
+		"review": {
+			"id": "absa-manual-other-008",
+			"productId": "demo-lip",
+			"productName": "Sample lipstick",
+			"content": "The fragrance is too strong."
+		},
+		"expected": [
+			{
+				"aspect": "其他",
+				"sentiment": "negative",
+				"evidence": "fragrance is too strong"
+			}
+		]
+	}
+]

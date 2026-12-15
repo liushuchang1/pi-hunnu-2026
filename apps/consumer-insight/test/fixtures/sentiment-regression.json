@@ -1,0 +1,96 @@
+[
+	{
+		"review": {
+			"id": "absa-regression-wear",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "By lunch the liner had vanished from the corners."
+		},
+		"expected": [
+			{
+				"aspect": "持妆",
+				"sentiment": "negative",
+				"evidence": "vanished from the corners"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-regression-neutral",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "这款上脸是珠光效果。"
+		},
+		"expected": [
+			{
+				"aspect": "妆效",
+				"sentiment": "neutral",
+				"evidence": "珠光效果"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-regression-negation",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "涂了一天嘴唇也没起皮，盖子却怎么也扣不紧。"
+		},
+		"expected": [
+			{
+				"aspect": "滋润度",
+				"sentiment": "positive",
+				"evidence": "也没起皮"
+			},
+			{
+				"aspect": "包装",
+				"sentiment": "negative",
+				"evidence": "盖子却怎么也扣不紧"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-regression-reverse",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "I wanted more hydration. The coral colour is perfect for me."
+		},
+		"expected": [
+			{
+				"aspect": "滋润度",
+				"sentiment": "negative",
+				"evidence": "wanted more hydration"
+			},
+			{
+				"aspect": "色号",
+				"sentiment": "positive",
+				"evidence": "coral colour is perfect"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-regression-open",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "防晒能力很出色。"
+		},
+		"expected": [
+			{
+				"aspect": "其他：防晒",
+				"sentiment": "positive",
+				"evidence": "防晒能力很出色"
+			}
+		]
+	},
+	{
+		"review": {
+			"id": "absa-regression-irrelevant",
+			"productId": "synthetic-2",
+			"productName": "Test cosmetic",
+			"content": "Seller replied to my email in an hour."
+		},
+		"expected": []
+	}
+]

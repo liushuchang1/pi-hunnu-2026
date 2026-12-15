@@ -1,0 +1,79 @@
+[
+  {
+    "reviewId": "absa-regression-wear",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-regression-wear",
+        "aspect": "持妆",
+        "sentiment": "negative",
+        "evidence": "By lunch the liner had vanished from the corners."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-regression-neutral",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-regression-neutral",
+        "aspect": "妆效",
+        "sentiment": "neutral",
+        "evidence": "这款上脸是珠光效果。"
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-regression-negation",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-regression-negation",
+        "aspect": "滋润度",
+        "sentiment": "positive",
+        "evidence": "涂了一天嘴唇也没起皮，"
+      },
+      {
+        "reviewId": "absa-regression-negation",
+        "aspect": "包装",
+        "sentiment": "negative",
+        "evidence": "盖子却怎么也扣不紧。"
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-regression-reverse",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-regression-reverse",
+        "aspect": "滋润度",
+        "sentiment": "negative",
+        "evidence": "I wanted more hydration."
+      },
+      {
+        "reviewId": "absa-regression-reverse",
+        "aspect": "色号",
+        "sentiment": "positive",
+        "evidence": "The coral colour is perfect for me."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-regression-open",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-regression-open",
+        "aspect": "色号",
+        "sentiment": "positive",
+        "evidence": "防晒能力很出色。"
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-regression-irrelevant",
+    "status": "ok",
+    "aspects": []
+  }
+]

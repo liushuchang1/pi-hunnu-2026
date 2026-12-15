@@ -1,0 +1,115 @@
+[
+  {
+    "reviewId": "absa-manual-shade-001",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-shade-001",
+        "aspect": "色号",
+        "sentiment": "positive",
+        "evidence": "The berry shade is gorgeous."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-wear-002",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-wear-002",
+        "aspect": "持妆",
+        "sentiment": "negative",
+        "evidence": "It smears within minutes."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-finish-003",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-finish-003",
+        "aspect": "妆效",
+        "sentiment": "neutral",
+        "evidence": "It has a matte finish."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-mixed-004",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-mixed-004",
+        "aspect": "色号",
+        "sentiment": "positive",
+        "evidence": "颜色很好看，"
+      },
+      {
+        "reviewId": "absa-manual-mixed-004",
+        "aspect": "持妆",
+        "sentiment": "negative",
+        "evidence": "但是容易掉色。"
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-rating-005",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-rating-005",
+        "aspect": "滋润度",
+        "sentiment": "positive",
+        "evidence": "It doesn't dry my lips,"
+      },
+      {
+        "reviewId": "absa-manual-rating-005",
+        "aspect": "包装",
+        "sentiment": "negative",
+        "evidence": "but the tube cracked."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-texture-006",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-texture-006",
+        "aspect": "质地",
+        "sentiment": "positive",
+        "evidence": "Texture feels silky."
+      },
+      {
+        "reviewId": "absa-manual-texture-006",
+        "aspect": "使用体验",
+        "sentiment": "positive",
+        "evidence": "Easy to apply,"
+      },
+      {
+        "reviewId": "absa-manual-texture-006",
+        "aspect": "价格",
+        "sentiment": "negative",
+        "evidence": "but overpriced."
+      }
+    ]
+  },
+  {
+    "reviewId": "absa-manual-none-007",
+    "status": "ok",
+    "aspects": []
+  },
+  {
+    "reviewId": "absa-manual-other-008",
+    "status": "ok",
+    "aspects": [
+      {
+        "reviewId": "absa-manual-other-008",
+        "aspect": "其他：气味",
+        "sentiment": "negative",
+        "evidence": "The fragrance is too strong."
+      }
+    ]
+  }
+]
