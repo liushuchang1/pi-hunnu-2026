@@ -1,0 +1,45 @@
+name: ConsumerInsight
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/report]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consumer-insight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # Pending team modules are read from pinned commits until merged.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Load verified model catalog
+        run: bash scripts/ci-model-catalog.sh
+      - name: Check application
+        working-directory: apps/consumer-insight
+        run: npm run check
+      - name: Unit and integration tests
+        working-directory: apps/consumer-insight
+        shell: bash
+        run: |
+          set -eo pipefail
+          node --conditions=source --test --test-reporter=spec test/*.test.ts | tee unit.log
+          node integration/run.mjs 2>&1 | tee system.log
+      - name: Save test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: consumer-insight-tests
+          path: apps/consumer-insight/*.log
+          retention-days: 14

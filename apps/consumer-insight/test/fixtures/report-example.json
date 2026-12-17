@@ -1,0 +1,185 @@
+{
+	"rows": [
+		{
+			"id": "demo-01",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "瓶盖松动。颜色很自然。",
+			"rating": 2
+		},
+		{
+			"id": "demo-02",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "放包里漏液。",
+			"rating": 1
+		},
+		{
+			"id": "demo-03",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "午饭后就掉色。",
+			"rating": 3
+		},
+		{
+			"id": "demo-04",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "价格偏高。",
+			"rating": 3
+		},
+		{
+			"id": "demo-05",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "颜色很自然。",
+			"rating": 5
+		},
+		{
+			"id": "demo-06",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "没有足够信息。"
+		},
+		{
+			"id": "demo-07",
+			"productId": "DEMO",
+			"productName": "试用唇釉",
+			"content": "   "
+		}
+	],
+	"result": {
+		"totalReviews": 6,
+		"analyzedReviews": 5,
+		"failedReviews": 1,
+		"coverageRate": 0.8333333333333334,
+		"aspectStats": [
+			{
+				"aspect": "包装",
+				"mentionCount": 2,
+				"sentiments": {
+					"positive": {
+						"count": 0,
+						"rate": 0
+					},
+					"neutral": {
+						"count": 0,
+						"rate": 0
+					},
+					"negative": {
+						"count": 2,
+						"rate": 1
+					}
+				}
+			},
+			{
+				"aspect": "色号",
+				"mentionCount": 2,
+				"sentiments": {
+					"positive": {
+						"count": 2,
+						"rate": 1
+					},
+					"neutral": {
+						"count": 0,
+						"rate": 0
+					},
+					"negative": {
+						"count": 0,
+						"rate": 0
+					}
+				}
+			},
+			{
+				"aspect": "持妆",
+				"mentionCount": 1,
+				"sentiments": {
+					"positive": {
+						"count": 0,
+						"rate": 0
+					},
+					"neutral": {
+						"count": 0,
+						"rate": 0
+					},
+					"negative": {
+						"count": 1,
+						"rate": 1
+					}
+				}
+			},
+			{
+				"aspect": "价格",
+				"mentionCount": 1,
+				"sentiments": {
+					"positive": {
+						"count": 0,
+						"rate": 0
+					},
+					"neutral": {
+						"count": 0,
+						"rate": 0
+					},
+					"negative": {
+						"count": 1,
+						"rate": 1
+					}
+				}
+			}
+		],
+		"painPoints": [
+			{
+				"rank": 1,
+				"topic": "包装未达预期",
+				"count": 2,
+				"rate": 0.3333333333333333,
+				"evidenceIds": ["demo-01", "demo-02"],
+				"evidence": [
+					{
+						"reviewId": "demo-01",
+						"quote": "瓶盖松动。"
+					},
+					{
+						"reviewId": "demo-02",
+						"quote": "放包里漏液。"
+					}
+				],
+				"need": "包装可靠且便于日常使用",
+				"suggestion": "针对反馈涉及的部件检验开合、密封和耐用性。"
+			},
+			{
+				"rank": 2,
+				"topic": "持妆未达预期",
+				"count": 1,
+				"rate": 0.16666666666666666,
+				"evidenceIds": ["demo-03"],
+				"evidence": [
+					{
+						"reviewId": "demo-03",
+						"quote": "午饭后就掉色。"
+					}
+				],
+				"need": "妆效保持得更稳定",
+				"suggestion": "对比饮水、进食及不同佩戴时长后的掉色和转移情况，优化持妆配方。"
+			},
+			{
+				"rank": 2,
+				"topic": "价格未达预期",
+				"count": 1,
+				"rate": 0.16666666666666666,
+				"evidenceIds": ["demo-04"],
+				"evidence": [
+					{
+						"reviewId": "demo-04",
+						"quote": "价格偏高。"
+					}
+				],
+				"need": "价格与实际使用价值相符",
+				"suggestion": "比较同类产品的单位用量成本，评估小规格或定价调整方案。"
+			}
+		],
+		"validationErrors": [],
+		"warnings": ["评论 demo-06 分析失败：model-error：模拟超时", "需求与建议按负面属性归纳，具体原因请结合原文复核。"]
+	},
+	"name": "模拟唇釉评论 · 排名与异常演示（规则模拟模型响应）"
+}

@@ -1078,10 +1078,11 @@ forEachCodec(() => {
 				for (let turn = 0; turn < 5; turn++) await transported();
 				expect(eventAcks(peer)).toEqual([]);
 				gate.resolve();
-				for (let turn = 0; turn < 5 && seen.length === 0; turn++) await transported();
-				await transported();
-				expect(seen).toEqual([1]);
-				expect(eventAcks(peer)).toEqual([1]);
+				// Stream decompression can outlast a fixed number of event-loop turns.
+				await vi.waitFor(() => {
+					expect(seen).toEqual([1]);
+					expect(eventAcks(peer)).toEqual([1]);
+				});
 			} finally {
 				vi.unstubAllGlobals();
 			}
