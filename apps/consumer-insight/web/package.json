@@ -1,0 +1,11 @@
+{
+	"name": "consumer-insight-local",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "node server/http.ts",
+		"check": "node ../../../node_modules/typescript/bin/tsc -p tsconfig.json",
+		"test:local": "node --test ../test/web.test.ts"
+	},
+	"engines": { "node": ">=24" }
+}

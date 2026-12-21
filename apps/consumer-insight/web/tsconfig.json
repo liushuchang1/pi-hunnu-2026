@@ -1,0 +1,12 @@
+{
+	"extends": "../../../tsconfig.base.json",
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"lib": ["ES2024", "DOM", "DOM.Iterable"],
+		"noEmit": true,
+		"jsx": "react-jsx",
+		"types": ["node", "react", "react-dom"]
+	},
+	"include": ["client", "server", "../test/web.test.ts"]
+}
