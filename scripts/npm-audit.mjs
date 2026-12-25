@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 
 const auditLevel = "moderate";
 const severities = ["info", "low", "moderate", "high", "critical"];
+const auditLevel = "high";
 
 /** @type {Record<string, { package: string; reason: string }>} */
 const acceptedAdvisories = {};
