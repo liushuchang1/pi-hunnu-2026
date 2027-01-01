@@ -1,0 +1,20 @@
+✔ TC01 CSV to Markdown: 104 reviews, 18 products, no invented pain points (55.489ms)
+✔ TC01 JSON: ties, exact quotes, failed inference and saved report (24.8755ms)
+✔ TC02 reject missing.csv before inference (2.9443ms)
+✔ TC02 reject bad.json before inference (1.7099ms)
+✔ TC02 reject empty.csv before inference (1.8054ms)
+✔ TC02 reject unclosed-quote.csv before inference (11.4233ms)
+✔ TC02 reject bad-header.csv before inference (9.7636ms)
+✔ TC02 reject all-invalid.csv before inference (10.0586ms)
+✔ TC02 invalid model output cannot become evidence (2.23ms)
+✔ TC03 Pi CLI: generate report, read README.md and reply offline (36030.8237ms)
+✔ TC03 Pi CLI: generate report, read apps/consumer-insight/test/fixtures/read-check.md and reply offline (4555.516ms)
+✔ TC01 local demo: validate ranked evidence against originals (52.1329ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41160.1977
